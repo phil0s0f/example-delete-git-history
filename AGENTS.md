@@ -8,21 +8,34 @@
 отработки удаления истории git), который развивается как **Spring Boot приложение**.
 
 Текущее состояние: работает демонстрационное CRUD-приложение для сущности `Task`
-(`src/main/java/com/example/crud`): REST API `/api/tasks`, Spring Data JPA, встроенная H2,
-валидация, `ProblemDetail`, Actuator и интеграционные тесты на MockMvc. В репозитории также лежат
-конфигурация Serena, набор project-level навыков OpenCode и README.
+(`src/main/java/com/example/crud`). Что уже есть:
 
-Архитектура — обычное серверное Spring Boot приложение. При расхождении фактического кода с этим
-файлом — **источник истины это код и `pom.xml`**, а этот файл нужно обновить.
+- REST API `/api/tasks`: список, чтение по id, создание, полное обновление, удаление.
+- Spring Data JPA + встроенная H2 in-memory; схема генерируется Hibernate.
+- Bean Validation для входных DTO и ошибки в формате `ProblemDetail` (RFC 9457).
+- Actuator (`health`, `info`) и H2 console (`/h2-console`).
+- Интеграционные тесты MockMvc: CRUD-сценарий, валидация, `404` (всего 4 теста).
+
+Чего пока нет: Spring Security, внешней БД и миграций, Testcontainers, фронтенда. Добавлять их
+только по явной задаче пользователя.
+
+Точка входа — `com.example.crud.CrudDemoApplication`, бизнес-код — пакет `task`. При расхождении
+фактического кода с этим файлом — **источник истины это код и `pom.xml`**, а этот файл нужно
+обновить.
 
 ## 2. Зафиксированный технологический стек (не менять без явного указания пользователя)
 
 | Параметр | Значение |
 | --- | --- |
 | Spring Boot | **4.2.0** (Spring Framework 7, Jackson 3, Jakarta EE 11, Hibernate 7) |
-| Java | **25** (LTS), `maven.compiler.release=25`, toolchain 25 |
-| Сборка | **Maven** (`pom.xml`, Maven Wrapper `./mvnw`) |
-| БД | H2 in-memory (демо); PostgreSQL — при переходе на внешнюю БД |
+| Java | **25** (LTS), `<java.version>25</java.version>` |
+| Сборка | **Maven** (`pom.xml`, Maven Wrapper `./mvnw`, Maven 3.10.2) |
+| Web | Spring MVC (`spring-boot-starter-webmvc`, не `-web`) |
+| Persistence | Spring Data JPA + Hibernate 7 |
+| БД | H2 in-memory `jdbc:h2:mem`, база `cruddb`; PostgreSQL — только при переходе на внешнюю БД |
+| JSON | Jackson 3 (`tools.jackson.*`) |
+| Валидация | Jakarta Bean Validation |
+| Наблюдаемость | Spring Boot Actuator (`health`, `info`) |
 | Тесты | JUnit Jupiter + AssertJ + MockMvc; Testcontainers 2.x — при появлении внешней БД |
 
 Правила:
@@ -40,8 +53,13 @@
   использовать preview-фичи без явного согласования.
 - Секреты (`.env`, пароли, токены, ключи) не читать, не печатать и не коммитить; только переменные
   окружения и `.env.sample`.
-- Скаффолдинг нового проекта — через start.spring.io с явными параметрами:
-  `type=maven-project`, `bootVersion=4.2.0`, `javaVersion=25`.
+- В этом окружении `java` в PATH — 21, а проект требует 25. Для сборки и тестов задавать
+  `JAVA_HOME=/opt/idea/jbr` (JDK 25 с `javac`); `/usr/lib/jvm/java-25-openjdk-amd64` — только JRE,
+  подходит для запуска jar, но не для компиляции.
+- Существующий проект не перегенерировать. Скаффолдинг нового — только по явному запросу через
+  start.spring.io с параметрами `type=maven-project`, `bootVersion=4.2.0.RELEASE`, `javaVersion=25`.
+  После генерации проверить parent version в `pom.xml`: в Maven Central версия называется `4.2.0`,
+  а не `4.2.0.RELEASE`.
 
 ## 3. Структура репозитория
 
@@ -62,9 +80,19 @@ AGENTS.md                # этот файл
 
 ## 4. Навыки (skills)
 
-Навыки загружаются по требованию, когда задача совпадает с их описанием. **Одновременно держать
-активным минимум навыков**: сначала определить стек и тип задачи, затем загрузить ровно один
-профильный навык (второй — только если задача действительно на стыке тем).
+Навыки загружаются по требованию через инструмент `skill` по ID, когда задача совпадает с их
+описанием. **Одновременно держать активным минимум навыков**: сначала определить тип задачи, затем
+загрузить ровно один профильный навык (второй — только если задача действительно на стыке тем).
+
+Для текущего проекта типовые маршруты:
+
+- контроллер, сервис, DTO, валидация, конфигурация, CRUD → `java-springboot`;
+- сущности, маппинг, JPQL, N+1, транзакции на уровне JPA → `java-hibernate-jpa`;
+- тесты и тестовые слайсы → `spring-boot-testing`;
+- Security/Observability подключать соответствующим навыком только при добавлении этих технологий.
+
+`create-spring-boot-java-project` в существующем проекте не запускать. `spring-boot-4-migration`
+не применять: проект уже на 4.2.0.
 
 ### 4.1 Project-level навыки (`.opencode/skills/`)
 
@@ -108,6 +136,9 @@ AGENTS.md                # этот файл
 Остальные глобальные навыки (`caveman`, `pohuy`, `telemost-calls`, `profkom-vsgutu-copywriter`)
 к задачам этого репозитория отношения не имеют — не загружать.
 
+Для коммитов использовать `commit-msg` (формат `<type>/<ticket>: <description>`) и коммитить только
+по явному запросу пользователя.
+
 ## 5. MCP-серверы
 
 MCP настроены глобально в `~/.config/opencode/opencode.json`; в репозитории своей MCP-конфигурации
@@ -115,20 +146,26 @@ MCP настроены глобально в `~/.config/opencode/opencode.json`;
 
 | Сервер | Статус | Когда и как использовать |
 | --- | --- | --- |
-| `serena` | включён | Навигация и правки по символам: поиск определений/ссылок, обзор файла, точечные замены; чтение/запись `memories`; `activate_project` при старте. Не использовать для тривиального чтения файла (быстрее `read`/`grep`). |
+| `serena` | включён | Вызывать через `tools.serena.*` в Code Mode. В начале сессии — `initial_instructions`; затем memories и навигация по коду. Пока в `.serena/project.yml` `language_servers: []`, символьные инструменты недоступны — использовать файловые `read`/`grep`/`glob`/`search_for_pattern`. |
 | `context7` | **выключен** | Включать/настраивать автоматически нельзя. Если пользователь включил и нужна актуальная документация библиотеки/фреймворка — следовать глобальному `~/.config/opencode/AGENTS.md`: `resolve-library-id` → `query-docs` (один концепт на запрос). Если выключен — брать официальную документацию через `webfetch`. |
-| `meeting_recorder` | включён | Только задачи про созвоны/записи/транскрипты. К разработке этого проекта не применять. |
+| `meeting_recorder` | включён | Только задачи про созвоны/записи/транскрипты. К разработке этого проекта не применять и не вызывать. |
 
 Условия по Serena (важно):
 
+- Первый вызов в сессии — `initial_instructions` (требование MCP-сервера); он же активирует проект.
+  Не вызывать несуществующие инструменты и не угадывать их имена.
 - В `.serena/project.yml` сейчас `language_servers: []` — символьные инструменты (`find_symbol`,
   `find_referencing_symbols`, `get_symbols_overview`) работать не будут. Перед символьной работой
   добавить `java` в `language_servers`, выполнить `serena download-ls-dependencies` и перезапустить
   сессию; до этого использовать файловые инструменты (`grep`, `glob`, `read`, `search_for_pattern`).
+  Тривиальное чтение файла дешевле делать обычным `read`, а не через Serena.
 - Memories: `mem:core` — точка входа, далее по ссылкам `mem:*` (`tech_stack`, `conventions`,
   `suggested_commands`, `task_completion`, `memory_maintenance`). Читать по мере необходимости, не
-  все сразу.
+  все сразу. Для записи использовать Serena `write_memory`, не редактировать файлы вручную без
+  необходимости.
 - Записывать в memories только устойчивые неочевидные конвенции; не дублировать этот файл и README.
+  Не использовать последовательность `mem:` в обычном тексте (например, в JDBC URL) — Serena
+  примет её за ссылку на память.
 - Перед удалением/переименованием файлов и после крупных изменений — `serena memories check`.
 
 ## 6. Экономия токенов (обязательное правило)
@@ -157,29 +194,35 @@ MCP настроены глобально в `~/.config/opencode/opencode.json`;
 ## 7. Рабочий процесс
 
 1. Прочитать `AGENTS.md` (этот файл) и при необходимости `mem:core`.
-2. Определить стек по `pom.xml`/`src` (если кода ещё нет — использовать значения из §2).
-3. Выбрать ровно один профильный навык (§4) и загрузить его.
+2. Определить фактическое состояние по `pom.xml` и `src` (стек §2).
+3. Выбрать ровно один профильный навык (§4) и загрузить его через `skill`.
 4. Реализовать изменение точечно, соблюдая стиль окружающего кода.
-5. Проверка: `JAVA_HOME=<jdk-25> ./mvnw verify`; для изменений только в документации и
+5. Проверка: `JAVA_HOME=/opt/idea/jbr ./mvnw verify`; для изменений только в документации и
    конфигурации — `git status --short` (только ожидаемые пути).
-6. Обновить README-каталог навыков при изменении набора навыков; обновить этот файл при изменении
-   стека или правил.
+6. При изменении API/стека обновить README.md и этот файл; устойчивые конвенции — в Serena memories.
+7. Коммит — только по явному запросу, сообщение в формате `<type>/<ticket>: <description>`.
 
 ## 8. Полезные команды
 
 ```bash
 git status --short
 git log --oneline
-JAVA_HOME=<jdk-25> ./mvnw verify        # сборка и тесты
-JAVA_HOME=<jdk-25> ./mvnw spring-boot:run
+JAVA_HOME=/opt/idea/jbr ./mvnw verify           # сборка и тесты
+JAVA_HOME=/opt/idea/jbr ./mvnw spring-boot:run  # запуск на :8080
 curl -fsS localhost:8080/actuator/health
+curl -fsS localhost:8080/api/tasks
+curl -fsS -X POST localhost:8080/api/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Demo","description":"...","done":false}'
 serena memories check
 serena project health-check
 ```
 
+H2 console: <http://localhost:8080/h2-console> (`jdbc:h2:mem`, база `cruddb`, user `sa`, пароль пустой).
+
 ## 9. Источники
 
-- README репозитория — каталог project-level навыков.
+- README репозитория — описание проекта, стек, API и каталог project-level навыков.
 - `.opencode/skills/SOURCES.txt` — происхождение навыков (github/awesome-copilot, MIT).
 - `.serena/memories/` — краткие заметки агентов о конвенциях и командах.
 - Официальная документация Spring Boot 4.2 / Spring Framework 7 / Spring Security 7 /
