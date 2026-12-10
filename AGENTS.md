@@ -7,13 +7,13 @@
 `example-delete-git-history` — учебный/демонстрационный репозиторий (изначально создан для
 отработки удаления истории git), который развивается как **Spring Boot приложение**.
 
-Текущее состояние: прикладного кода ещё нет (`src/` и build-файла нет). В репозитории лежат
-только конфигурация Serena, набор project-level навыков OpenCode и README-каталог навыков.
+Текущее состояние: работает демонстрационное CRUD-приложение для сущности `Task`
+(`src/main/java/com/example/crud`): REST API `/api/tasks`, Spring Data JPA, встроенная H2,
+валидация, `ProblemDetail`, Actuator и интеграционные тесты на MockMvc. В репозитории также лежат
+конфигурация Serena, набор project-level навыков OpenCode и README.
 
-Планируемая архитектура — обычное серверное Spring Boot приложение (REST API, Spring Data JPA,
-PostgreSQL, Spring Security, Actuator/Micrometer, тесты на Testcontainers). Детали появятся по мере
-написания кода; при расхождении фактического кода с этим файлом — **источник истины это код и
-`pom.xml`**, а этот файл нужно обновить.
+Архитектура — обычное серверное Spring Boot приложение. При расхождении фактического кода с этим
+файлом — **источник истины это код и `pom.xml`**, а этот файл нужно обновить.
 
 ## 2. Зафиксированный технологический стек (не менять без явного указания пользователя)
 
@@ -22,7 +22,8 @@ PostgreSQL, Spring Security, Actuator/Micrometer, тесты на Testcontainers
 | Spring Boot | **4.2.0** (Spring Framework 7, Jackson 3, Jakarta EE 11, Hibernate 7) |
 | Java | **25** (LTS), `maven.compiler.release=25`, toolchain 25 |
 | Сборка | **Maven** (`pom.xml`, Maven Wrapper `./mvnw`) |
-| Тесты | JUnit Jupiter + AssertJ + Testcontainers 2.x (версии из Spring Boot BOM) |
+| БД | H2 in-memory (демо); PostgreSQL — при переходе на внешнюю БД |
+| Тесты | JUnit Jupiter + AssertJ + MockMvc; Testcontainers 2.x — при появлении внешней БД |
 
 Правила:
 
@@ -45,12 +46,14 @@ PostgreSQL, Spring Security, Actuator/Micrometer, тесты на Testcontainers
 ## 3. Структура репозитория
 
 ```
-pom.xml                 # появится: Maven-сборка
-src/main/java|resources  # появится: приложение
-src/test/java            # появится: тесты
+pom.xml                  # Maven-сборка
+mvnw, mvnw.cmd, .mvn/    # Maven Wrapper
+src/main/java            # приложение (com.example.crud, пакет task)
+src/main/resources       # application.properties (H2, JPA, Actuator)
+src/test/java            # интеграционные тесты MockMvc
 .opencode/skills/        # project-level навыки (8 шт., из github/awesome-copilot, MIT)
 .serena/                 # конфигурация Serena + memories (agent notes)
-README.md                # каталог навыков — обновлять при добавлении/удалении навыка
+README.md                # описание проекта, стека, API и навыков
 AGENTS.md                # этот файл
 ```
 
@@ -157,7 +160,7 @@ MCP настроены глобально в `~/.config/opencode/opencode.json`;
 2. Определить стек по `pom.xml`/`src` (если кода ещё нет — использовать значения из §2).
 3. Выбрать ровно один профильный навык (§4) и загрузить его.
 4. Реализовать изменение точечно, соблюдая стиль окружающего кода.
-5. Проверка: `./mvnw verify` (когда появится Maven-сборка); для изменений только в документации и
+5. Проверка: `JAVA_HOME=<jdk-25> ./mvnw verify`; для изменений только в документации и
    конфигурации — `git status --short` (только ожидаемые пути).
 6. Обновить README-каталог навыков при изменении набора навыков; обновить этот файл при изменении
    стека или правил.
@@ -167,8 +170,8 @@ MCP настроены глобально в `~/.config/opencode/opencode.json`;
 ```bash
 git status --short
 git log --oneline
-./mvnw verify                 # после появления pom.xml
-./mvnw spring-boot:run        # после появления приложения
+JAVA_HOME=<jdk-25> ./mvnw verify        # сборка и тесты
+JAVA_HOME=<jdk-25> ./mvnw spring-boot:run
 curl -fsS localhost:8080/actuator/health
 serena memories check
 serena project health-check

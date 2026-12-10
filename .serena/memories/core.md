@@ -1,14 +1,19 @@
 # example-delete-git-history
 
-Scratch/demo repository (name: "delete git history"); no application code.
-Branch `main`, single commit "Initial commit". Remote: https://github.com/phil0s0f/example-delete-git-history.git (origin).
+Демонстрационное Spring Boot CRUD-приложение для сущности `Task` (REST + H2); изначально репозиторий создавался для отработки удаления истории git.
+Ветка `main`, remote origin: https://github.com/phil0s0f/example-delete-git-history.git.
 
 ## Source map
-- Tracked: `README.md` (catalog of project OpenCode skills), `LICENSE`, `.gitignore` (stock Java/IntelliJ template).
-- Present but untracked: `.idea/` (IntelliJ config), `.serena/` (Serena config), `.opencode/skills/` (8 Spring Boot/Java skills copied from github/awesome-copilot, MIT; provenance in `SOURCES.txt`, license in `LICENSE-awesome-copilot.txt`).
-- No `pom.xml`/`build.gradle`, no `src/`, no sources/tests: nothing to compile, run or test.
+- `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/` — Maven Wrapper, Spring Boot 4.2.0, Java 25.
+- `src/main/java/com/example/crud/` — `CrudDemoApplication`; пакет `task`: `Task`, `TaskRepository`, `TaskService`, `TaskRequest`, `TaskResponse`, `TaskController`, `TaskNotFoundException`, `ApiExceptionHandler`.
+- `src/main/resources/application.properties` — H2 in-memory, JPA, H2 console, Actuator.
+- `src/test/java/` — `TaskControllerIntegrationTest` (MockMvc, CRUD/validation/404) и `CrudDemoApplicationTests` (context load).
+- `README.md` — стек, API, запуск, навыки; `AGENTS.md` — правила для агентов.
+- `.serena/memories/` — эти заметки; `.opencode/skills/` — 8 project-level навыков (untracked).
 
-## Serena invariant
-`.serena/project.yml` has `language_servers: []`, so symbolic tools (`find_symbol`, `get_symbols_overview`, `find_referencing_symbols`, ...) fail with "Active language servers: []". File/pattern tools (`search_for_pattern`, `read_file`) work. Before symbol-level work: add a language (java fits the IDE module) to `language_servers` and run `serena download-ls-dependencies`.
-
-Tech stack: `mem:tech_stack`. Commands: `mem:suggested_commands`.
+## References
+- Стек и ограничения окружения: `mem:tech_stack`.
+- Соглашения по коду и API: `mem:conventions`.
+- Команды сборки, запуска и smoke-проверки: `mem:suggested_commands`.
+- Критерии завершения задачи: `mem:task_completion`.
+- Правила ведения памяти: `mem:memory_maintenance`.
