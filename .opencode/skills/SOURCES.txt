@@ -1,0 +1,33 @@
+Spring Boot / Java skills sources
+=================================
+
+All skills in this directory are copied from:
+  Repository: https://github.com/github/awesome-copilot
+  Path:       skills/<skill-id>
+  License:    MIT (Copyright GitHub, Inc.) - see LICENSE-awesome-copilot.txt
+  Fetched:    2026-12-10 (branch main)
+
+Installed skills
+----------------
+java-springboot                 Application code: controllers, validation, ProblemDetail,
+                                Spring Data JPA/JDBC, RestClient, config, Kafka/AMQP,
+                                caching, scheduling, virtual threads, AOT/startup.
+create-spring-boot-java-project Scaffold a new Boot project from start.spring.io
+                                (Maven/Gradle, PostgreSQL, security, Docker).
+spring-boot-testing             Test strategy: slices, Testcontainers @ServiceConnection,
+                                Failsafe, @MockitoBean, JUnit, AssertJ.
+java-testcontainers             Framework-neutral Testcontainers 2.x patterns.
+spring-security                 Spring Security 6/7: filter chain DSL, method security,
+                                OAuth2 JWT, OIDC, CSRF/CORS, security tests.
+spring-observability            Actuator, Micrometer, Observation API, OTLP/Prometheus,
+                                structured logging.
+java-hibernate-jpa              Hibernate 6/7 / Jakarta Persistence pitfalls: N+1, lazy
+                                loading, ids, equals/hashCode, cascades, locking.
+spring-boot-4-migration         Explicit Boot 3.x -> 4.0 migration workflow.
+
+Notes
+-----
+- create-spring-boot-java-project is adapted from dr-jskill by Julien Dubois; its
+  references/PROVENANCE.md (Apache-2.0 upstream) is kept inside the skill directory.
+- To update: copy the skill folders again from the upstream repo at skills/<skill-id>
+  and refresh this file.
